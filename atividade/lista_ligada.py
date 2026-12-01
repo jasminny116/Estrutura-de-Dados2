@@ -83,7 +83,7 @@ class ListaLigada:
                     atual = atual.proximo
                 novo_no.proximo = atual.proximo
                 atual.proximo = novo_no
-            self.tamanho += 1
+                self.tamanho += 1
             return True
          return False
 
