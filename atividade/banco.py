@@ -1,66 +1,50 @@
-
 import random
 from fila import Fila
 
+def transacao():
+    escolha = random.randrange(3)
+    if escolha == 0:
+        return 60
+    if escolha == 1:
+        return 90
+    return 120
 
-def chegada_cliente(fila, tempo):
-    """Verifica se um cliente chegou."""
-    if tempo < 14400 and random.randint(1, 30) == 1:
-        fila.enfileirar(tempo)
-
-
-def atender_clientes(fila, guiches, tempo):
-    """Atende clientes nos guichês disponíveis."""
-    atendidos = 0
-    espera_total = 0
-
-    for i in range(3):
-
-        if guiches[i] == 0 and not fila.vazia():
-
-            chegada = fila.desenfileirar()
-
-            espera_total += tempo - chegada
-            atendidos += 1
-
-            guiches[i] = random.choice([60, 90, 120])
-
-    return atendidos, espera_total
-
-
-def atualizar_guiches(guiches):
-    """Diminui o tempo de atendimento dos guichês."""
-    for i in range(3):
-
-        if guiches[i] > 0:
-            guiches[i] -= 1
-
-
-def simular_atendimento():
-
+def simular(fim=14400, chance_chegada=30):
     fila = Fila()
     guiches = [0, 0, 0]
-
-    tempo = 0
+    cronometro = 0
     atendidos = 0
-    espera_total = 0
+    soma_espera = 0.0
 
-    while tempo < 14400 or not fila.vazia() or any(guiches):
+    while cronometro < fim or not fila.vazia():
+        if cronometro < fim and random.randrange(chance_chegada) == 0:
+            fila.enfileirar(cronometro)
 
-        chegada_cliente(fila, tempo)
+        for g in range(3):
+            if guiches[g] == 0 and not fila.vazia():
+                chegada = fila.desenfileirar()
+                soma_espera += (cronometro - chegada) / 60
+                guiches[g] = transacao()
+                atendidos += 1
 
-        quantidade, espera = atender_clientes(fila, guiches, tempo)
+        for g in range(3):
+            if guiches[g] > 0:
+                guiches[g] -= 1
 
-        atendidos += quantidade
-        espera_total += espera
+        cronometro += 1
 
-        atualizar_guiches(guiches)
+    media_espera = soma_espera / atendidos if atendidos > 0 else 0.0
+    tempo_extra = max(0.0, (cronometro - fim) / 60)
 
-        tempo += 1
+    return {
+        "atendidos": atendidos,
+        "media_espera": round(media_espera, 1),
+        "tempo_extra": round(tempo_extra, 1),
+    }
 
-    if atendidos > 0:
-        media = espera_total / atendidos
-    else:
-        media = 0
 
-    return atendidos, media
+if __name__ == "__main__":
+    r = simular()
+    print("Total de clientes atendidos:", r["atendidos"])
+    print("Tempo médio de espera na fila:", r["media_espera"], "min")
+    print("Tempo extra de expediente:", r["tempo_extra"], "min")
